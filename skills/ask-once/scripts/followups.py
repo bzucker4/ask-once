@@ -167,10 +167,9 @@ def check(data, groups):
                 errors.append(f"{name}: #{n} is already counted under {seen[n]}")
                 continue
             quote = squash(e.get("quote"))
-            ask = next((c for c in issue.get("comments") or [] if team(c, issue) and quote
-                        and quote in squash(re.sub(r"(?m)^>.*$", " ", c.get("body") or ""))), None)
-            if not ask:
-                errors.append(f"{name}: the quote for #{n} is not a maintainer's exact words on that issue")
+            ask = None if is_bot(issue.get("author")) else first_ask(issue)  # same rule as the headline count
+            if not ask or not quote or quote not in squash(re.sub(r"(?m)^>.*$", " ", ask.get("body") or "")):
+                errors.append(f"{name}: the quote for #{n} is not a maintainer's exact words in their first reply asking for something")
                 continue
             seen[n] = name
             found.append((issue, quote, delay_hours(issue, ask)))
@@ -242,7 +241,7 @@ def check_form(path, doc):
     body = doc.get("body")
     if not isinstance(body, list) or not body:
         return p + ["`body` must be a non-empty list"]
-    ids, real = set(), 0
+    ids, labels, real = set(), {}, 0
     for n, item in enumerate(body, 1):
         where = f"body item {n}"
         if not isinstance(item, dict):
@@ -264,6 +263,13 @@ def check_form(path, doc):
         real += 1
         if not attrs.get("label"):
             p.append(f"{where}: attributes.label is required")
+        elif not isinstance(attrs["label"], str):
+            p.append(f"{where}: label must be text, so put it in quotes")
+        else:
+            key = re.sub(r"[\W_]+", " ", attrs["label"].lower()).strip()
+            if key in labels and not ("id" in item and labels[key]):
+                p.append(f"{where}: label \"{attrs['label']}\" is used twice; change it or give both fields an id")
+            labels[key] = "id" in item and labels.get(key, True)
         if "id" in item:
             if not re.fullmatch(r"[A-Za-z0-9_-]+", str(item["id"])):
                 p.append(f"{where}: id may only use letters, numbers, - and _")
@@ -275,6 +281,10 @@ def check_form(path, doc):
         if t == "dropdown" and isinstance(attrs.get("options"), list):
             if len(set(map(str, attrs["options"]))) != len(attrs["options"]):
                 p.append(f"{where}: dropdown options must be unique")
+            if any(isinstance(o, bool) for o in attrs["options"]):
+                p.append(f"{where}: put yes, no, true and false options in quotes")
+            if any(o is not None and str(o).strip().lower() == "none" for o in attrs["options"]) and "default" not in attrs:
+                p.append(f"{where}: \"None\" is reserved by GitHub, which adds it to optional dropdowns itself")
             if "default" in attrs and any(str(o).strip().lower() in ("none", "n/a") for o in attrs["options"]):
                 p.append(f"{where}: with a default set, \"None\" and \"n/a\" cannot be options")
             d = attrs.get("default")
@@ -284,6 +294,8 @@ def check_form(path, doc):
             opts = attrs.get("options")
             if not isinstance(opts, list) or not opts or not all(isinstance(o, dict) and o.get("label") for o in opts):
                 p.append(f"{where}: checkboxes need options, each with a label")
+            elif len({str(o["label"]) for o in opts}) != len(opts):
+                p.append(f"{where}: checkbox labels must be unique")
         if t in ("upload", "checkboxes", "dropdown") and isinstance(item.get("validations"), dict) and "min_length" in item["validations"]:
             p.append(f"{where}: min_length only works on input and textarea")
         v = item.get("validations")

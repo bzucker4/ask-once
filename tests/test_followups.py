@@ -63,6 +63,15 @@ def test_report_counts_and_measures_delay():
     assert "never answered" in text
 
 
+def test_only_the_first_reply_counts_so_the_headline_adds_up():
+    late = [issue(n, "x", [c("m", "Thanks for the report.", "1-02T00:00:00Z", "MEMBER"),
+                           c("m", "Which version?", "1-03T00:00:00Z", "MEMBER")]) for n in (1, 2)]
+    d = {**data(), "issues": late, "by_number": {i["number"]: i for i in late}}
+    assert any("first reply" in e for e in ao.check(d, [group((1, "Which version?"), (2, "Which version?"))])[1])
+    # an issue opened by a bot is not in the headline either
+    assert any("#6" in e for e in ao.check(data(), [group((1, "Which version"), (6, "which version"))])[1])
+
+
 @pytest.mark.parametrize("groups, message", [
     ([group((1, "Which version"), (99, "x"))], "#99 is not in"),
     ([group((1, "Which version"), (2, "made up"))], "not a maintainer's exact words"),
@@ -112,6 +121,12 @@ body:
     (lambda s: s.replace("[macOS, Linux, Windows]", "[]"), "non-empty options"),
     (lambda s: s.replace("[macOS, Linux, Windows]", "[macOS, macOS]"), "unique"),
     (lambda s: s.replace("[macOS, Linux, Windows]", "[None, Linux]\n      default: 3"), "cannot be options"),
+    (lambda s: s.replace("[macOS, Linux, Windows]", "[None, Linux]"), "reserved"),
+    (lambda s: s.replace("[macOS, Linux, Windows]", "[yes, no]"), "in quotes"),
+    (lambda s: s.replace("    id: logs\n", "").replace("label: Logs", "label: Version?"), "used twice"),
+    (lambda s: s.replace("label: Logs", "label: 1.3"), "label must be text"),
+    (lambda s: s.replace("type: dropdown", "type: checkboxes").replace("[macOS, Linux, Windows]", "[{label: A}, {label: A}]"),
+     "checkbox labels must be unique"),
     (lambda s: s.replace("required: true", "required: yes please"), "true or false"),
     (lambda s: s.replace("type: textarea", "type: slider"), "type must be one of"),
     (lambda s: s.replace("      label: Logs\n", ""), "label is required"),
@@ -120,6 +135,11 @@ def test_form_check_catches_mistakes(change, message):
     import yaml
     assert ao.check_form("f", yaml.safe_load(GOOD_FORM)) == []
     assert any(message in p for p in ao.check_form("f", yaml.safe_load(change(GOOD_FORM))))
+
+
+def test_a_label_can_repeat_when_both_fields_have_an_id():
+    import yaml
+    assert ao.check_form("f", yaml.safe_load(GOOD_FORM.replace("label: Logs", "label: Version"))) == []
 
 
 def run(*args, path=os.environ["PATH"]):
