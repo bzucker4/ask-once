@@ -1,0 +1,26 @@
+{
+  "name": "ask-once",
+  "displayName": "Ask Once",
+  "version": "0.1.0",
+  "description": "Find what maintainers keep asking for in issue threads you supply, and draft issue form fields that ask it upfront. Read-only.",
+  "author": {
+    "name": "Atlas Creative",
+    "email": "atlascreative95@gmail.com",
+    "url": "https://github.com/bzucker4"
+  },
+  "homepage": "https://github.com/bzucker4/ask-once",
+  "repository": "https://github.com/bzucker4/ask-once",
+  "license": "MIT",
+  "keywords": [
+    "github issues",
+    "issue templates",
+    "issue forms",
+    "maintainers",
+    "open source",
+    "triage"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/bzucker4/ask-once/blob/main/directory/README.md",
+  "supportUrl": "https://github.com/bzucker4/ask-once/issues",
+  "privacyPolicyUrl": "https://github.com/bzucker4/ask-once/blob/main/directory/PRIVACY.md"
+}

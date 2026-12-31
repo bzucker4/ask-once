@@ -1,0 +1,26 @@
+{
+  "name": "ask-once",
+  "displayName": "Ask Once",
+  "version": "0.1.0",
+  "description": "Find what you keep asking reporters for in issue replies, like the version, a repro or logs, and add it to your issue form so they answer it upfront.",
+  "author": {
+    "name": "Atlas Creative",
+    "email": "atlascreative95@gmail.com",
+    "url": "https://github.com/bzucker4"
+  },
+  "homepage": "https://github.com/bzucker4/ask-once",
+  "repository": "https://github.com/bzucker4/ask-once",
+  "license": "MIT",
+  "keywords": [
+    "github issues",
+    "issue templates",
+    "issue forms",
+    "maintainers",
+    "open source",
+    "triage"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/bzucker4/ask-once#readme",
+  "supportUrl": "https://github.com/bzucker4/ask-once/issues",
+  "privacyPolicyUrl": "https://github.com/bzucker4/ask-once/blob/main/PRIVACY.md"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "atlas-creative-ask-once",
+  "owner": {
+    "name": "Atlas Creative",
+    "email": "atlascreative95@gmail.com"
+  },
+  "metadata": {
+    "description": "Ask Once, an issue form improver by Atlas Creative."
+  },
+  "plugins": [
+    {
+      "name": "ask-once",
+      "source": "./",
+      "description": "Find what you keep asking reporters for, and put it in your issue form."
+    }
+  ]
+}
